@@ -24,6 +24,11 @@ jobs:
   run-nightfalldlp:
     name: nightfalldlp
     runs-on: ubuntu-latest
+    # Skip on PRs opened by Dependabot. GitHub does not expose repository
+    # secrets to workflows triggered by Dependabot, so NIGHTFALL_API_KEY
+    # would be empty and the action would fail. See:
+    # https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#accessing-secrets
+    if: ${{ github.actor != 'dependabot[bot]' }}
     steps:
       - name: Checkout Repo Action
         uses: actions/checkout@v2
@@ -38,6 +43,8 @@ jobs:
       checks: write
       contents: read
 ```
+
+> **Note on Dependabot PRs:** GitHub Actions runs triggered by Dependabot use a read-only `GITHUB_TOKEN` and do **not** receive your repository secrets. Without `NIGHTFALL_API_KEY` the scan cannot run, so the workflow above skips itself on Dependabot-authored PRs via `if: ${{ github.actor != 'dependabot[bot]' }}`. See the GitHub docs on [accessing secrets from Dependabot workflows](https://docs.github.com/en/code-security/dependabot/working-with-dependabot/automating-dependabot-with-github-actions#accessing-secrets) for context.
 
 ## Usage
 **1. Get a Nightfall API key.**
